@@ -517,8 +517,13 @@ internal static partial class AvaloniaAutoUpdater
         AttemptCoordinator.CancelIfChannelMismatch(Settings.Get(Settings.K.EnableUniGetUIBeta));
     }
 
+    private static readonly bool ForkWithoutSelfUpdate = true;
+
     internal static Task<bool> CheckAndInstallUpdatesAsync(bool autoLaunch = false, bool manualCheck = false)
     {
+        // Fork: bez aktualizatora, oficjalna wersja nadpisalaby nasza.
+        if (ForkWithoutSelfUpdate) return Task.FromResult(false);
+
         bool useBeta = Settings.Get(Settings.K.EnableUniGetUIBeta);
         return AttemptCoordinator.RunOrJoinAsync(
             manualCheck,
